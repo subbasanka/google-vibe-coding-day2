@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes & Social Composer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <span class="logo-icon">⚡</span>
+                    <h1 class="logo-text">BQ<span>Notes</span></h1>
+                </div>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="section-title">Filters</div>
+                <div class="filter-group">
+                    <button class="filter-btn active" data-type="all">
+                        <i data-lucide="layers" class="btn-icon"></i> All Updates
+                    </button>
+                    <button class="filter-btn" data-type="feature">
+                        <i data-lucide="sparkles" class="btn-icon type-feature"></i> Features
+                    </button>
+                    <button class="filter-btn" data-type="announcement">
+                        <i data-lucide="megaphone" class="btn-icon type-announcement"></i> Announcements
+                    </button>
+                    <button class="filter-btn" data-type="deprecation">
+                        <i data-lucide="alert-triangle" class="btn-icon type-deprecation"></i> Deprecations
+                    </button>
+                    <button class="filter-btn" data-type="other">
+                        <i data-lucide="info" class="btn-icon type-other"></i> Other
+                    </button>
+                </div>
+
+                <div class="section-title">Settings</div>
+                <div class="settings-list">
+                    <div class="settings-item">
+                        <span>Auto-truncate Tweet</span>
+                        <label class="switch">
+                            <input type="checkbox" id="autoTruncate" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="developer-info">
+                    <p>BigQuery Release Notes v1.0</p>
+                    <p class="sub-text">Updates from Google Cloud</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="search-container">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="Search updates (e.g. generative AI, tables)...">
+                </div>
+                
+                <div class="header-actions">
+                    <span class="cache-status" id="cacheStatus">Loading...</span>
+                    <button id="refreshBtn" class="btn btn-primary" title="Refresh Release Notes">
+                        <i data-lucide="refresh-cw" class="btn-icon spinner-icon"></i>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Body -->
+            <div class="dashboard-body">
+                <!-- Notes Feed Container -->
+                <section class="feed-section">
+                    <div class="feed-header">
+                        <h2 class="feed-title">Latest Updates</h2>
+                        <span class="notes-count" id="notesCount">0 updates</span>
+                    </div>
+
+                    <!-- Loading / Error / Empty States -->
+                    <div id="loadingState" class="state-container">
+                        <div class="skeleton-feed">
+                            <div class="skeleton-card"></div>
+                            <div class="skeleton-card"></div>
+                            <div class="skeleton-card"></div>
+                        </div>
+                    </div>
+
+                    <div id="errorState" class="state-container hidden">
+                        <div class="error-card">
+                            <i data-lucide="alert-circle" class="error-icon"></i>
+                            <h3>Unable to load notes</h3>
+                            <p id="errorMessage">Something went wrong while fetching the BigQuery feed.</p>
+                            <button id="retryBtn" class="btn btn-secondary">Retry</button>
+                        </div>
+                    </div>
+
+                    <div id="emptyState" class="state-container hidden">
+                        <div class="empty-card">
+                            <i data-lucide="search-code" class="empty-icon"></i>
+                            <h3>No updates found</h3>
+                            <p>Try adjusting your search query or filters.</p>
+                        </div>
+                    </div>
+
+                    <!-- Actual Notes Feed -->
+                    <div id="notesFeed" class="notes-feed hidden">
+                        <!-- Cards will be dynamically inserted here -->
+                    </div>
+                </section>
+
+                <!-- Tweet Composer Panel -->
+                <section class="composer-section" id="composerSection">
+                    <div class="composer-container glass-card">
+                        <div class="composer-header">
+                            <i data-lucide="twitter" class="composer-icon"></i>
+                            <h2>Tweet Composer</h2>
+                        </div>
+                        
+                        <div class="composer-instruction" id="composerPlaceholder">
+                            <i data-lucide="arrow-left-right" class="placeholder-icon"></i>
+                            <p>Select any release update from the list to prepare and customize your Tweet.</p>
+                        </div>
+
+                        <div class="composer-body hidden" id="composerBody">
+                            <div class="selected-note-preview">
+                                <div class="preview-meta">
+                                    <span class="preview-date" id="selectedDate">June 17, 2026</span>
+                                    <span class="badge" id="selectedBadge">Feature</span>
+                                </div>
+                                <div class="preview-text" id="selectedText">
+                                    Select an update to preview its content here.
+                                </div>
+                            </div>
+
+                            <div class="composer-input-group">
+                                <label for="tweetContent" class="input-label">
+                                    <span>Customize Tweet</span>
+                                    <span class="word-count-badge" id="tweetCharCount">0 / 280</span>
+                                </label>
+                                <textarea id="tweetContent" rows="6" placeholder="What's happening?"></textarea>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" id="charProgressBar"></div>
+                                </div>
+                            </div>
+
+                            <div class="composer-actions">
+                                <button id="resetTweetBtn" class="btn btn-secondary">
+                                    <i data-lucide="rotate-ccw" class="btn-icon"></i> Reset
+                                </button>
+                                <button id="tweetBtn" class="btn btn-tweet">
+                                    <i data-lucide="send" class="btn-icon"></i> Tweet Update
+                                </button>
+                            </div>
+
+                            <!-- Real-time Preview Card -->
+                            <div class="twitter-card-preview">
+                                <div class="twitter-preview-header">
+                                    <div class="twitter-avatar">BQ</div>
+                                    <div class="twitter-user-info">
+                                        <span class="twitter-name">BigQuery Updates</span>
+                                        <span class="twitter-handle">@bq_releases</span>
+                                    </div>
+                                    <i data-lucide="check-circle" class="twitter-verified"></i>
+                                </div>
+                                <div class="twitter-preview-content" id="twitterPreviewText">
+                                    <!-- Dynamic text -->
+                                </div>
+                                <div class="twitter-preview-footer">
+                                    <span><i data-lucide="message-circle" class="tweet-footer-icon"></i> 0</span>
+                                    <span><i data-lucide="repeat" class="tweet-footer-icon"></i> 0</span>
+                                    <span><i data-lucide="heart" class="tweet-footer-icon"></i> 0</span>
+                                    <span><i data-lucide="share" class="tweet-footer-icon"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <!-- App JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
